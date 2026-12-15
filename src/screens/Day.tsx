@@ -4,7 +4,7 @@ import { db } from '../lib/db';
 import { addDays, daysBetween, formatDayLong, todayISO, type ISODate } from '../lib/dates';
 import { formatF, formatSigned } from '../lib/money';
 import { ENTRY_TYPES, TYPE_LABELS, TYPES } from '../lib/types';
-import { formatQty } from '../lib/qty';
+import { formatNumber, formatQty } from '../lib/qty';
 import { StockMoveSheet, type StockAction } from '../components/StockMoveSheet';
 import type { Data } from '../lib/useData';
 import { EntrySheet } from '../components/EntrySheet';
@@ -119,8 +119,8 @@ export function DayScreen({ data, date, setDate, notify, onBackup }: { data: Dat
                 <span className="min-w-0 text-lg">
                   {TYPE_LABELS[m.type].icon} <b>{TYPE_LABELS[m.type].label}</b>
                   {m.label && <span className="text-slate-700"> · {m.label}</span>}
-                  {m.qty !== undefined && m.unitPrice !== undefined && <span className="block text-sm text-slate-600">{formatQty(m.qty, productOf(m)?.unit ?? '').trim()} × {formatF(m.unitPrice)}</span>}
-                  {m.qty !== undefined && m.unitPrice === undefined && <span className="block text-sm text-slate-600">{formatQty(m.qty, productOf(m)?.unit ?? '').trim()}{m.reason ? ` · ${m.reason}` : ''}</span>}
+                  {m.qty !== undefined && m.unitPrice !== undefined && <span className="block text-sm text-slate-600">{productOf(m) ? formatQty(m.qty, productOf(m)!.unit) : formatNumber(m.qty)} × {formatF(m.unitPrice)}</span>}
+                  {m.qty !== undefined && m.unitPrice === undefined && <span className="block text-sm text-slate-600">{productOf(m) ? formatQty(m.qty, productOf(m)!.unit) : formatNumber(m.qty)}{m.reason ? ` · ${m.reason}` : ''}</span>}
                 </span>
                 <span className="tabular shrink-0 text-lg font-bold">{['perte', 'conso', 'correction', 'initial'].includes(m.type) ? <span className="text-sm font-semibold">stock seul</span> : formatF(m.amount)}</span>
               </div>
@@ -140,7 +140,7 @@ export function DayScreen({ data, date, setDate, notify, onBackup }: { data: Dat
         </button>
       )}
 
-      {entry && <EntrySheet type={entry.type} editing={entry.editing} date={date} products={data.products} units={data.units} minDate={ledger.startDate} notify={notify} onClose={() => setEntry(null)} />}
+      {entry && <EntrySheet type={entry.type} editing={entry.editing} date={date} products={data.products} units={data.units} notify={notify} onClose={() => setEntry(null)} />}
       {stockEdit && <StockMoveSheet product={productOf(stockEdit.m)!} action={stockEdit.a} editing={stockEdit.m} date={date} minDate={ledger.startDate} units={data.units} notify={notify} onClose={() => setStockEdit(null)} />}
       {counting && <CountSheet date={date} expected={s.cashEnd} notify={notify} onClose={() => setCounting(false)} />}
       {toDelete && (

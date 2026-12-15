@@ -123,11 +123,17 @@ export const EXAMPLE_PRODUCTS: Product[] = [
   ex('Exemple – plat 2 (à modifier)', 'Nourriture', 'plat'),
 ];
 
-export async function startLedger(ledger: Ledger) {
-  await db.transaction('rw', db.meta, db.products, async () => {
-    await setMeta(META_LEDGER, ledger);
-    if ((await db.products.count()) === 0) await db.products.bulkAdd(EXAMPLE_PRODUCTS);
+/** Retire les produits d'exemple jamais utilisés (anciennes versions en créaient au démarrage). */
+export async function removeUnusedExamples() {
+  await db.transaction('rw', db.products, db.movements, async () => {
+    for (const p of await db.products.filter((x) => !!x.example).toArray()) {
+      if ((await db.movements.where('productId').equals(p.id!).count()) === 0) await db.products.delete(p.id!);
+    }
   });
+}
+
+export async function startLedger(ledger: Ledger) {
+  await setMeta(META_LEDGER, ledger);
   await requestPersistence();
 }
 

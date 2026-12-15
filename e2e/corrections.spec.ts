@@ -43,3 +43,39 @@ test('comptage de caisse sans montant : refusé', async ({ page }) => {
   await expect(page.getByTestId('toast')).toContainText("Tape d'abord");
   await expect(page.getByTestId('count-result')).toHaveCount(0);
 });
+
+test('« Par produit » : seulement « + Ajouter un article » ; plus de produits d’exemple', async ({ page }) => {
+  await open(page);
+  await setup(page);
+  await page.getByTestId('add-vente').click();
+  await page.getByTestId('mode-detail').click();
+  await expect(page.getByTestId('article-name')).toHaveCount(1); // un article vide prêt à remplir
+  await expect(page.getByRole('dialog').getByRole('button', { name: /Exemple/ })).toHaveCount(0);
+  await page.getByTestId('article-name').fill('Poisson braisé');
+  await page.getByLabel("Prix d'une unité").fill('1500');
+  await page.getByTestId('add-article').click();
+  await page.getByTestId('article-name').nth(1).fill('Attiéké');
+  await page.getByLabel("Prix d'une unité").nth(1).fill('500');
+  await page.getByTestId('save-entry').click();
+  await expect(page.getByTestId('day-ventes')).toHaveText(/2\s000/);
+  await page.getByTestId('tab-produits').click();
+  await expect(page.getByTestId('product-card')).toHaveCount(0);
+});
+
+test('anciens produits d’exemple jamais utilisés : retirés à l’ouverture', async ({ page }) => {
+  await open(page);
+  await setup(page);
+  await page.evaluate(() => new Promise<void>((ok) => {
+    const r = indexedDB.open('ma-caisse');
+    r.onsuccess = () => {
+      const tx = r.result.transaction('products', 'readwrite');
+      tx.objectStore('products').add({ name: 'Exemple – boisson 1 (à modifier)', category: 'Boissons', unit: 'bouteille', price: 100, example: true, trackStock: false });
+      tx.objectStore('products').add({ name: 'Vrai produit', category: 'Boissons', unit: 'bouteille', price: 500, trackStock: false });
+      tx.oncomplete = () => { r.result.close(); ok(); };
+    };
+  }));
+  await page.reload();
+  await page.getByTestId('tab-produits').click();
+  await expect(page.getByTestId('product-card')).toHaveCount(1);
+  await expect(page.getByTestId('product-card')).toContainText('Vrai produit');
+});

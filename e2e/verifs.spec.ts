@@ -155,8 +155,8 @@ test('catégories et unités : ajouter, utiliser, retirer', async ({ page }) => 
   await sheet.getByRole('button', { name: '+ Ajouter', exact: true }).click();
   const catItem = sheet.getByRole('listitem').filter({ hasText: /^Épices/ });
   await expect(catItem).toBeVisible();
-  // « Boissons » est utilisée par les produits d'exemple : pas de bouton « Retirer »
-  await expect(sheet.getByRole('listitem').filter({ hasText: /^Boissons(Retirer)?$/ }).getByRole('button')).toHaveCount(0);
+  // Plus de produits d'exemple : « Boissons » n'est utilisée par rien, elle peut être retirée
+  await expect(sheet.getByRole('listitem').filter({ hasText: /^Boissons(Retirer)?$/ }).getByRole('button')).toHaveCount(1);
   // unité au poids
   await sheet.getByPlaceholder('Nouvelle unité').fill('litre');
   await sheet.getByLabel('Se vend au poids (virgule permise)').check();

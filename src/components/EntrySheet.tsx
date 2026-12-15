@@ -6,7 +6,6 @@ import { formatF, parseAmount } from '../lib/money';
 import { ENTRY_TYPES, TYPES } from '../lib/types';
 import { formatNumber, parseQty, unitIsDecimal, type Unit } from '../lib/qty';
 import { QtyInput } from './QtyInput';
-import { StockMoveSheet } from './StockMoveSheet';
 import { Keypad } from './Keypad';
 import { BigButton, Sheet } from './ui';
 import type { Notify } from './Toast';
@@ -28,19 +27,16 @@ let lineKey = 0;
  * - détaillée (facultative) : par produit, quantité × prix.
  * En modification (`editing`), on corrige la ligne existante.
  */
-export function EntrySheet({ type: initialType, date, editing, products, units, minDate, onClose, notify }: {
+export function EntrySheet({ type: initialType, date, editing, products, units, onClose, notify }: {
   type: CashType;
   date: ISODate;
   editing?: Movement;
   products: Product[];
   units: Unit[];
-  minDate: ISODate;
   onClose: () => void;
   notify: Notify;
 }) {
   const [type, setType] = useState<CashType>((editing?.type as CashType | undefined) ?? initialType);
-  const [buying, setBuying] = useState<Product | null>(null);
-  const active = products.filter((p) => !p.archived);
   const qtyStr = (q: number) => formatNumber(q).replace(/\u00A0/g, '');
   const isDetailedEdit = editing?.qty !== undefined && editing?.unitPrice !== undefined;
   const [mode, setMode] = useState<'rapide' | 'detail'>(isDetailedEdit ? 'detail' : 'rapide');
@@ -56,14 +52,6 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
   const lineTotal = (l: Line) => Math.round(lineQty(l) * (parseAmount(l.price) ?? 0));
   const detailTotal = useMemo(() => lines.reduce((s, l) => s + lineTotal(l), 0), [lines]);
 
-  const addProduct = (p: Product) => {
-    // Achat d'un produit : fiche dédiée (unité d'achat, prix payé) → stock et caisse en une seule ligne.
-    if (type === 'achat') return setBuying(p);
-    const existing = lines.find((l) => l.productId === p.id);
-    if (existing) return setLines(lines.map((l) => (l === existing ? { ...l, qty: qtyStr(lineQty(l) + 1) } : l)));
-    // Prix par défaut = prix de vente du produit (copié dans la ligne, jamais relu ensuite).
-    setLines([...lines, { key: ++lineKey, label: p.name, productId: p.id, qty: '1', decimal: unitIsDecimal(units, p.unit), price: String(p.price) }]);
-  };
   const update = (key: number, patch: Partial<Line>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   async function save() {
@@ -106,8 +94,6 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
     onClose();
   }
 
-  const cats = [...new Set(active.map((p) => p.category))].map((c) => ({ key: c, title: c }));
-
   return (
     <Sheet title={<span>{info.icon} {editing ? 'Modifier' : info.label}</span>} onClose={onClose}>
       <p className="mb-2 text-center text-base text-slate-700">{formatDayLong(date)}</p>
@@ -126,14 +112,14 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
       {!editing && type !== 'maison' && (
         <div className="mb-3 grid grid-cols-2 gap-2">
           <button onClick={() => setMode('rapide')} className={`rounded-xl border-2 py-2 text-base font-bold ${mode === 'rapide' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}>⚡ Montant total</button>
-          <button onClick={() => setMode('detail')} data-testid="mode-detail" className={`rounded-xl border-2 py-2 text-base font-bold ${mode === 'detail' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}>📝 Par produit</button>
+          <button onClick={() => { setMode('detail'); if (lines.length === 0) setLines([{ key: ++lineKey, label: '', qty: '1', decimal: true, price: '' }]); }} data-testid="mode-detail" className={`rounded-xl border-2 py-2 text-base font-bold ${mode === 'detail' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}>📝 Par produit</button>
         </div>
       )}
 
       {mode === 'rapide' ? (
         <>
           <Keypad digits={digits} onChange={setDigits} />
-          {type === 'vente' && !editing && <p className="mt-2 rounded-xl bg-slate-100 p-2 text-base" data-testid="quick-note">ℹ Ces ventes ne sont pas rattachées à des produits : le stock ne change pas. Pour suivre le stock, choisis « Par produit ».</p>}
+          {type === 'vente' && !editing && <p className="mt-2 rounded-xl bg-slate-100 p-2 text-base" data-testid="quick-note">ℹ Ces ventes ne changent pas le stock. Pour suivre le stock d'un produit, passe par la page 🍹 Produits.</p>}
           {info.chips.length > 0 && (
             <div className="mt-3">
               <p className="mb-1 text-base text-slate-700">Pour quoi ? (pas obligatoire)</p>
@@ -150,31 +136,15 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
         </>
       ) : (
         <div className="space-y-3">
-          {!isDetailedEdit && type !== 'charge' && cats.map((c) => {
-            const list = active.filter((p) => p.category === c.key);
-            if (list.length === 0) return null;
-            return (
-              <div key={c.key}>
-                <p className="mb-1 font-bold">{c.title}</p>
-                <div className="flex flex-wrap gap-2">
-                  {list.map((p) => (
-                    <button key={p.id} onClick={() => addProduct(p)} className="rounded-xl border-2 border-slate-300 bg-slate-50 px-3 py-2 text-left text-base font-semibold">
-                      + {p.name}{type === 'vente' && <span className="block text-sm font-normal">{formatF(p.price)}</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
           {!isDetailedEdit && (
-            <button onClick={() => setLines([...lines, { key: ++lineKey, label: '', qty: '1', decimal: true, price: '' }])} className="rounded-xl border-2 border-dashed border-slate-400 px-3 py-2 text-base font-semibold">
-              + Autre chose
+            <button onClick={() => setLines([...lines, { key: ++lineKey, label: '', qty: '1', decimal: true, price: '' }])} data-testid="add-article" className="w-full rounded-xl border-2 border-dashed border-slate-500 px-3 py-3 text-lg font-bold">
+              + Ajouter un article
             </button>
           )}
           {lines.map((l) => (
             <div key={l.key} className="rounded-xl border-2 border-slate-300 p-2">
               {l.productId === undefined ? (
-                <input value={l.label} onChange={(e) => update(l.key, { label: e.target.value })} placeholder="Nom (ex. glace)" className="mb-2 w-full rounded-lg border-2 border-slate-300 px-2 py-2 text-lg" />
+                <input value={l.label} onChange={(e) => update(l.key, { label: e.target.value })} placeholder="Nom de l'article" data-testid="article-name" className="mb-2 w-full rounded-lg border-2 border-slate-300 px-2 py-2 text-lg" />
               ) : (
                 <p className="mb-2 font-bold">{l.label}</p>
               )}
@@ -191,7 +161,6 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
           ))}
           {lines.length > 0 && <p className="tabular text-right text-2xl font-extrabold">Total : {formatF(detailTotal)}</p>}
           {type === 'vente' && <p className="text-sm text-slate-600">Le prix peut être changé ici pour cette vente seulement.</p>}
-          {type === 'achat' && <p className="text-sm text-slate-600">Touche un produit pour noter son achat : le stock monte et la dépense est notée une seule fois.</p>}
         </div>
       )}
 
@@ -199,7 +168,6 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
       <div className="mt-4 pb-6">
         <BigButton onClick={save} testId="save-entry" className="bg-green-800 text-white text-xl">✔ ENREGISTRER</BigButton>
       </div>
-      {buying && <StockMoveSheet product={buying} action="achat" date={date} minDate={minDate} units={units} notify={notify} onClose={() => { setBuying(null); onClose(); }} />}
     </Sheet>
   );
 }

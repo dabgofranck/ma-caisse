@@ -106,17 +106,19 @@ test('vente rapide : message « non rattachées » et stock inchangé ; achat pa
   await createProduct(page, { name: 'Bière test', price: 1_000, unit: 'bouteille', init: 10, cost: 600 });
   await page.getByTestId('tab-jour').click();
   await page.getByTestId('add-vente').click();
-  await expect(page.getByTestId('quick-note')).toContainText('pas rattachées à des produits');
+  await expect(page.getByTestId('quick-note')).toContainText('ne changent pas le stock');
   await typeAmount(page, 5_000);
   await page.getByTestId('save-entry').click();
-  // achat depuis l'écran du jour, mode « par produit »
-  await page.getByTestId('add-achat').click();
-  await page.getByTestId('mode-detail').click();
-  await page.getByRole('button', { name: /\+ Bière test/ }).click();
+  // achat du produit depuis sa fiche (page Produits)
+  await page.getByTestId('tab-produits').click();
+  await page.getByTestId('product-card').filter({ hasText: 'Bière test' }).click();
+  await page.getByTestId('act-achat').click();
   await page.getByTestId('qty-input').fill('5');
   await typeAmount(page, 3_000);
   await page.getByTestId('save-move').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('save-move')).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: '✕ Fermer' }).click();
+  await page.getByTestId('tab-jour').click();
   await expect(page.getByTestId('day-achats')).toHaveText(/^3\s000\sF$/);
   await expect(page.getByTestId('line')).toHaveCount(3); // stock de départ, vente rapide, achat
 

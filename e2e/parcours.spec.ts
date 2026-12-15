@@ -103,7 +103,8 @@ test('saisie détaillée ; un changement de prix ne modifie pas les anciennes ve
   await goDay(page, '2026-12-03');
   await page.getByTestId('add-vente').click();
   await page.getByTestId('mode-detail').click();
-  await page.getByRole('button', { name: /\+ Produit test A/ }).click();
+  await page.getByTestId('article-name').fill('Article test');
+  await page.getByLabel("Prix d'une unité").fill('500');
   await page.getByRole('button', { name: 'Plus' }).click();
   await page.getByRole('button', { name: 'Plus' }).click();
   await expectNoHScroll(page);
@@ -121,7 +122,7 @@ test('saisie détaillée ; un changement de prix ne modifie pas les anciennes ve
   await expect(page.getByTestId('product-card').filter({ hasText: 'Produit test A' })).toContainText(/700\sF/);
   await goDay(page, '2026-12-03');
   await expect(page.getByTestId('day-ventes')).toHaveText(/1\s500/);
-  await expect(page.getByText(/3\sbouteilles × 500\sF/)).toBeVisible();
+  await expect(page.getByText(/3 × 500\sF/)).toBeVisible();
 });
 
 test('jours oubliés et jours fermés dans le calendrier', async ({ page }) => {
