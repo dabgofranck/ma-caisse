@@ -3,7 +3,7 @@ import { cashGap, daySummary, isRavitaillement, type CashType, type Movement } f
 import { db } from '../lib/db';
 import { addDays, daysBetween, formatDayLong, todayISO, type ISODate } from '../lib/dates';
 import { formatF, formatSigned } from '../lib/money';
-import { TYPE_LABELS, TYPES } from '../lib/types';
+import { ENTRY_TYPES, TYPE_LABELS, TYPES } from '../lib/types';
 import { formatQty } from '../lib/qty';
 import { StockMoveSheet, type StockAction } from '../components/StockMoveSheet';
 import type { Data } from '../lib/useData';
@@ -63,9 +63,9 @@ export function DayScreen({ data, date, setDate, notify, onBackup }: { data: Dat
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        {(Object.keys(TYPES) as CashType[]).map((t) => (
+        {ENTRY_TYPES.map((t) => (
           <button key={t} data-testid={`add-${t}`} onClick={() => setEntry({ type: t })}
-            className={`flex min-h-28 flex-col items-center justify-center rounded-2xl p-2 text-center shadow active:scale-95 ${TYPES[t].btn}`}>
+            className={`flex min-h-32 flex-col items-center justify-center rounded-2xl p-2 text-center shadow active:scale-95 ${TYPES[t].btn}`}>
             <span className="text-4xl" aria-hidden>{TYPES[t].icon}</span>
             <span className="text-xl font-extrabold uppercase">{TYPES[t].label}</span>
             <span className="text-sm leading-tight">{TYPES[t].hint}</span>
@@ -82,11 +82,11 @@ export function DayScreen({ data, date, setDate, notify, onBackup }: { data: Dat
 
       <Card>
         <Row label="💰 Vendu" value={formatF(s.ventes)} testId="day-ventes" />
-        <Row label="📦 Achats" value={formatF(s.achats)} testId="day-achats" />
-        <Row label="🔥 Charges" value={formatF(s.charges)} testId="day-charges" />
+        <Row label="📦 Acheté" value={formatF(s.achats)} testId="day-achats" />
+        {s.charges > 0 && <Row label="🔥 Charges" value={formatF(s.charges)} testId="day-charges" />}
         <div className="my-1 border-t-2 border-slate-200" />
         <div className="flex flex-wrap items-baseline justify-between gap-2 py-1">
-          <span className="text-lg font-bold">Résultat du jour</span>
+          <span className="text-lg font-bold">Bénéfice du jour</span>
           <Result value={s.resultat} positive="gagné" negative="en moins" testId="day-resultat" />
         </div>
         {ravitaillement && (
@@ -94,7 +94,7 @@ export function DayScreen({ data, date, setDate, notify, onBackup }: { data: Dat
             📦 Jour de ravitaillement : tu as acheté de la marchandise. Ce n'est pas une perte, elle sera vendue les jours suivants.
           </p>
         )}
-        <Row label="🏠 Pris pour la maison" value={formatF(s.maison)} testId="day-maison" />
+        {s.maison > 0 && <Row label="🏠 Pris pour la maison" value={formatF(s.maison)} testId="day-maison" />}
         <div className="my-1 border-t-2 border-slate-200" />
         <Row label="Caisse ce matin" value={formatF(s.cashStart)} />
         <Row label="💵 Dans la caisse ce soir" value={formatF(s.cashEnd)} strong testId="day-caisse" />

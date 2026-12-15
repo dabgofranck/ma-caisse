@@ -51,14 +51,14 @@ test('le message « ANNULER » ne cache jamais « Enregistrer » (360 px)', asyn
   await typeAmount(page, 1_000);
   await page.getByTestId('save-entry').click();
   await expect(page.getByTestId('toast-undo')).toBeVisible();
-  await page.getByTestId('add-charge').click();
+  await page.getByTestId('add-achat').click();
   await typeAmount(page, 500);
   const saveEntry = page.getByTestId('save-entry');
   await saveEntry.scrollIntoViewIfNeeded();
   await expect(page.getByTestId('toast-undo')).toBeVisible();
   expect(await isOnTop(saveEntry)).toBe(true);
   await saveEntry.click({ timeout: 2_000 });
-  await expect(page.getByTestId('day-charges')).toHaveText(/^500\sF$/);
+  await expect(page.getByTestId('toast')).toContainText(/Achat noté : 500\sF/);
 
   // 3) fenêtre de confirmation pendant le message
   await expect(page.getByTestId('toast-undo')).toBeVisible();
@@ -223,10 +223,10 @@ test('CSV exportés : colonnes et totaux vérifiés dans les fichiers', async ({
   await page.getByTestId('tab-jour').click();
   await page.getByTestId('add-vente').click(); await typeAmount(page, 5_000); await page.getByTestId('save-entry').click();
   await page.getByTestId('add-achat').click(); await typeAmount(page, 8_000); await page.getByTestId('save-entry').click();
-  await page.getByTestId('add-charge').click(); await typeAmount(page, 2_000); await page.getByTestId('save-entry').click();
+  await page.getByTestId('add-achat').click(); await typeAmount(page, 2_000); await page.getByTestId('save-entry').click();
   await page.getByTestId('tab-bilan').click();
   await expect(page.getByTestId('bilan-benefice-stock')).toHaveText(/\+\s4\s000/); // 12 000 − (0 + 12 000 − 4 000)
-  await expect(page.getByTestId('bilan-reste')).toHaveText(/\+\s5\s000/);         // 15 000 − 8 000 − 2 000
+  await expect(page.getByTestId('bilan-reste')).toHaveText(/\+\s5\s000/);         // 15 000 − 8 000 − 2 000 (glace notée en achat)
 
   // --- export « Stock et ventes par produit »
   const stockPath = info.outputPath('stock.csv');
@@ -251,16 +251,15 @@ test('CSV exportés : colonnes et totaux vérifiés dans les fichiers', async ({
   const lines = m.slice(1, m.findIndex((r) => r.length === 1 && r[0] === ''));
   const sum = (type: string) => lines.filter((r) => r[1] === type).reduce((a, r) => a + Number(r[5]), 0);
   const total = (label: string) => Number(m.find((r) => r[0] === label)![5]);
-  expect(lines).toHaveLength(7); // achat, vente, casse, vente plat, vente rapide, achat rapide, charge
+  expect(lines).toHaveLength(7); // achat, vente, casse, vente plat, vente rapide, 2 achats rapides
   expect(sum('Vente')).toBe(total('Total ventes'));
   expect(sum('Achat')).toBe(total('Total achats'));
-  expect(sum('Charge')).toBe(total('Total charges'));
   expect(total('Total ventes')).toBe(27_000);
-  expect(total('Total achats')).toBe(20_000);
-  expect(total('Résultat (ventes - achats - charges)')).toBe(5_000);
+  expect(total('Total achats')).toBe(22_000);
+  expect(total('Bénéfice (ventes - achats)')).toBe(5_000);
   expect(total('Caisse finale')).toBe(55_000);
   expect(total('Bénéfice avec stock (produits suivis)')).toBe(4_000);
-  expect(total('Ce qui reste (autres ventes - autres achats - charges)')).toBe(5_000);
+  expect(total('Ce qui reste (autres ventes - autres achats)')).toBe(5_000);
   expect(total('Les deux ensemble')).toBe(9_000);
   const casse = lines.find((r) => r[1] === 'Perte / casse')!;
   expect(casse).toEqual(['03/12/2026', 'Perte / casse', 'Coca 33 cl', '1', '', '0']);

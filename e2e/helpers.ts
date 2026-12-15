@@ -25,7 +25,7 @@ export async function goDay(page: Page, date: string) {
   await page.getByTestId('date-input').fill(date);
 }
 
-export async function add(page: Page, type: 'vente' | 'achat' | 'charge' | 'maison', amount: number) {
+export async function add(page: Page, type: 'vente' | 'achat', amount: number) {
   if (!amount) return;
   await page.getByTestId(`add-${type}`).click();
   await typeAmount(page, amount);
@@ -39,19 +39,23 @@ export async function expectNoHScroll(page: Page) {
   expect(w, 'largeur de page').toBeLessThanOrEqual(360);
 }
 
-/** Saisit le cas de test obligatoire. */
+/**
+ * Cas de test obligatoire, avec seulement Vente et Achat (choix de la famille) :
+ * les charges (glace, gaz…) sont notées comme achats ; pas d'argent « maison ».
+ * Bénéfices 13 000 / 36 500 / −20 000, total 29 500 ; caisse 50 000 + 29 500 = 79 500.
+ * (Le cas complet avec charges et maison reste vérifié dans tests/calc.test.ts.)
+ */
 export async function enterTestCase(page: Page) {
-  const rows: [string, number, number, number, number][] = [
-    ['2026-12-01', 45_000, 30_000, 2_000, 5_000],
-    ['2026-12-02', 38_000, 0, 1_500, 0],
-    ['2026-12-03', 20_000, 40_000, 0, 3_000],
+  const rows: [string, number, number, number][] = [
+    ['2026-12-01', 45_000, 30_000, 2_000],
+    ['2026-12-02', 38_000, 0, 1_500],
+    ['2026-12-03', 20_000, 40_000, 0],
   ];
-  for (const [d, v, a, c, m] of rows) {
+  for (const [d, v, a, c] of rows) {
     await goDay(page, d);
     await add(page, 'vente', v);
     await add(page, 'achat', a);
-    await add(page, 'charge', c);
-    await add(page, 'maison', m);
+    await add(page, 'achat', c);
   }
 }
 

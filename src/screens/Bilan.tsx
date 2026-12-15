@@ -41,9 +41,9 @@ export function BilanScreen({ data, month, setMonth, notify }: { data: Data; mon
       <Card className="space-y-3 text-xl leading-snug" >
         <p>Au début du mois, il y avait <b className="tabular">{formatF(s.cashStart)}</b> dans la caisse.</p>
         <p>💰 Tu as vendu <b className="tabular" data-testid="bilan-ventes">{formatF(s.ventes)}</b>.</p>
-        <p>💸 Tu as dépensé <b className="tabular" data-testid="bilan-depenses">{formatF(s.depenses)}</b> pour le commerce
-          <span className="block text-base text-slate-700">(📦 achats {formatF(s.achats)} + 🔥 charges {formatF(s.charges)})</span></p>
-        <p>🏠 Tu as pris <b className="tabular">{formatF(s.maison)}</b> pour la maison.</p>
+        <p>📦 Tu as acheté pour <b className="tabular" data-testid="bilan-depenses">{formatF(s.depenses)}</b>.
+          {s.charges > 0 && <span className="block text-base text-slate-700">(achats {formatF(s.achats)} + charges {formatF(s.charges)})</span>}</p>
+        {s.maison > 0 && <p>🏠 Tu as pris <b className="tabular">{formatF(s.maison)}</b> pour la maison.</p>}
         <p className={`rounded-2xl border-4 p-3 text-2xl font-extrabold ${s.cashEnd >= 0 ? 'border-green-700' : 'border-red-700'}`}>
           💵 Il reste <span className="tabular" data-testid="bilan-caisse">{formatF(s.cashEnd)}</span> dans la caisse.
           {!ongoing && <span className="block text-base font-semibold">Cet argent sert à démarrer le mois suivant.</span>}
@@ -51,7 +51,7 @@ export function BilanScreen({ data, month, setMonth, notify }: { data: Data; mon
       </Card>
 
       <Card>
-        <p className="text-lg font-bold">Ventes − achats − charges :</p>
+        <p className="text-lg font-bold">Bénéfice (ventes − achats) :</p>
         <div className="flex justify-end"><Result value={s.resultat} positive="positif" negative="négatif" size="text-3xl" testId="bilan-resultat" /></div>
         <p className="mt-2 text-base">
           {s.resultat >= 0
@@ -75,10 +75,10 @@ export function BilanScreen({ data, month, setMonth, notify }: { data: Data; mon
           </Card>
           <Card>
             <h2 className="mb-1 text-lg font-bold">🧺 Le reste : ce qui reste</h2>
-            <p className="mb-1 text-sm text-slate-700">Produits sans suivi du stock, montants saisis en total, et charges. Pas de stock compté ici : ce n'est pas un bénéfice exact.</p>
+            <p className="mb-1 text-sm text-slate-700">Produits sans suivi du stock et montants saisis en total. Pas de stock compté ici : ce n'est pas un bénéfice exact.</p>
             <Row label="Autres ventes" value={formatF(split.rest.ventes)} testId="bilan-reste-ventes" />
             <Row label="Autres achats" value={formatF(split.rest.achats)} testId="bilan-reste-achats" />
-            <Row label="Charges" value={formatF(split.rest.charges)} />
+            {split.rest.charges > 0 && <Row label="Charges" value={formatF(split.rest.charges)} />}
             <div className="flex flex-wrap items-baseline justify-between gap-2 py-1">
               <span className="text-lg font-bold">Ce qui reste</span>
               <Result value={split.rest.resultat} testId="bilan-reste" />

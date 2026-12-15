@@ -25,11 +25,11 @@ test('sauvegarde puis restauration sur un « autre téléphone » : mêmes totau
   await p2.clock.setFixedTime(TODAY);
   await p2.goto('./');
   await p2.getByTestId('restore-input').setInputFiles(file);
-  await expect(p2.getByRole('alertdialog')).toContainText('11 lignes');
-  await expect(p2.getByRole('alertdialog')).toContainText(/71\s500/);
+  await expect(p2.getByRole('alertdialog')).toContainText('9 lignes');
+  await expect(p2.getByRole('alertdialog')).toContainText(/79\s500/);
   await p2.getByTestId('confirm-yes').click();
   await p2.getByTestId('tab-bilan').click();
-  await expect(p2.getByTestId('bilan-caisse')).toHaveText(/71\s500/);
+  await expect(p2.getByTestId('bilan-caisse')).toHaveText(/79\s500/);
   await expect(p2.getByTestId('bilan-resultat')).toHaveText(/29\s500/);
   await expect(p2.getByTestId('bilan-benefice-total')).toHaveText(/44\s500/);
   await p2.getByTestId('tab-produits').click();
@@ -60,8 +60,8 @@ test('exports du mois : PDF et CSV', async ({ page }, info) => {
   const csvPath = info.outputPath('mois.csv');
   await csv.saveAs(csvPath);
   const text = readFileSync(csvPath, 'utf8');
-  expect(text).toContain('Caisse finale;;;;;71500');
-  expect(text).toContain('Résultat (ventes - achats - charges);;;;;29500');
+  expect(text).toContain('Caisse finale;;;;;79500');
+  expect(text).toContain('Bénéfice (ventes - achats);;;;;29500');
   await pdf.saveAs(info.outputPath('mois.pdf'));
 });
 
@@ -74,7 +74,7 @@ test('fonctionne hors ligne après la première ouverture', async ({ page, conte
   await page.reload();
   await expect(page.getByTestId('add-vente')).toBeVisible();
   await page.getByTestId('tab-mois').click();
-  await expect(page.getByTestId('month-caisse')).toHaveText(/71\s500/);
+  await expect(page.getByTestId('month-caisse')).toHaveText(/79\s500/);
   await page.getByTestId('tab-bilan').click();
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-pdf').click()]);
   expect(pdf.suggestedFilename()).toContain('.pdf');

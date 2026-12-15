@@ -3,7 +3,7 @@ import type { CashType, Movement } from '../lib/calc';
 import { db, type Product } from '../lib/db';
 import { formatDayLong, type ISODate } from '../lib/dates';
 import { formatF, parseAmount } from '../lib/money';
-import { TYPES } from '../lib/types';
+import { ENTRY_TYPES, TYPES } from '../lib/types';
 import { formatNumber, parseQty, unitIsDecimal, type Unit } from '../lib/qty';
 import { QtyInput } from './QtyInput';
 import { StockMoveSheet } from './StockMoveSheet';
@@ -79,7 +79,7 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
         notify(`Ligne modifiée : ${formatF(amount)}`, () => db.movements.put(prev));
       } else {
         const id = await db.movements.add(mv);
-        notify(`${info.label} notée : ${formatF(amount)}`, () => db.movements.delete(id));
+        notify(`${info.label} ${type === 'vente' ? 'notée' : 'noté'} : ${formatF(amount)}`, () => db.movements.delete(id));
       }
       return onClose();
     }
@@ -101,7 +101,7 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
       notify('Ligne modifiée', () => db.transaction('rw', db.movements, async () => { await db.movements.put(prev); await db.movements.bulkDelete(added); }));
     } else {
       const ids = (await db.movements.bulkAdd(mvs, { allKeys: true })) as number[];
-      notify(`${info.label} notée : ${formatF(mvs.reduce((s, m) => s + m.amount, 0))}`, () => db.movements.bulkDelete(ids));
+      notify(`${info.label} ${type === 'vente' ? 'notée' : 'noté'} : ${formatF(mvs.reduce((s, m) => s + m.amount, 0))}`, () => db.movements.bulkDelete(ids));
     }
     onClose();
   }
@@ -113,8 +113,8 @@ export function EntrySheet({ type: initialType, date, editing, products, units, 
       <p className="mb-2 text-center text-base text-slate-700">{formatDayLong(date)}</p>
 
       {editing && (
-        <div className="mb-3 grid grid-cols-4 gap-1" role="radiogroup" aria-label="Type de ligne">
-          {(Object.keys(TYPES) as CashType[]).map((t) => (
+        <div className="mb-3 grid grid-cols-2 gap-1" role="radiogroup" aria-label="Type de ligne">
+          {(ENTRY_TYPES.includes(editing.type as CashType) ? ENTRY_TYPES : [...ENTRY_TYPES, editing.type as CashType]).map((t) => (
             <button key={t} role="radio" aria-checked={t === type} onClick={() => setType(t)}
               className={`rounded-xl border-2 px-1 py-2 text-sm font-bold ${t === type ? 'border-slate-900 ' + TYPES[t].btn : 'border-slate-300 bg-white'}`}>
               <div className="text-xl">{TYPES[t].icon}</div>{TYPES[t].label}

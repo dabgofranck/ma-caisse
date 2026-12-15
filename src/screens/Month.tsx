@@ -71,12 +71,12 @@ export function MonthScreen({ data, month, setMonth, openDay, openBilan, notify 
         <Row label="Caisse au début du mois" value={formatF(s.cashStart)} />
         <Row label="💰 Vendu" value={formatF(s.ventes)} testId="month-ventes" />
         <Row label="📦 Achats" value={formatF(s.achats)} />
-        <Row label="🔥 Charges" value={formatF(s.charges)} />
+        {s.charges > 0 && <Row label="🔥 Charges" value={formatF(s.charges)} />}
         <div className="flex flex-wrap items-baseline justify-between gap-2 py-1">
-          <span className="text-lg font-bold">Résultat</span>
+          <span className="text-lg font-bold">Bénéfice</span>
           <Result value={s.resultat} testId="month-resultat" />
         </div>
-        <Row label="🏠 Pris pour la maison" value={formatF(s.maison)} />
+        {s.maison > 0 && <Row label="🏠 Pris pour la maison" value={formatF(s.maison)} />}
         <Row label="💵 Dans la caisse" value={formatF(s.cashEnd)} strong testId="month-caisse" />
       </Card>
       <BigButton onClick={openBilan} testId="open-bilan">📊 Voir le bilan du mois</BigButton>

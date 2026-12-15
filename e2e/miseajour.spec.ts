@@ -81,7 +81,7 @@ async function installA(page: Page) {
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   expect(await version(page)).toContain(VERSION.A);
   const totals = await bilanTexts(page);
-  expect(totals['bilan-caisse']).toMatch(/71\s500/);
+  expect(totals['bilan-caisse']).toMatch(/79\s500/);
   expect(totals['bilan-resultat']).toMatch(/29\s500/);
   return { totals, db: await dumpDb(page) };
 }

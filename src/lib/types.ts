@@ -13,10 +13,16 @@ export interface TypeInfo {
 
 export const TYPES: Record<CashType, TypeInfo> = {
   vente: { icon: '💰', label: 'Vente', hint: 'Argent encaissé', btn: 'bg-green-800 text-white', chips: [] },
-  achat: { icon: '📦', label: 'Achat', hint: 'Boissons, poisson, attiéké…', btn: 'bg-amber-300 text-slate-950', chips: ['Boissons', 'Poisson', 'Attiéké', 'Ingrédients', 'Autre'] },
+  achat: { icon: '📦', label: 'Achat', hint: 'Marchandise, glace, charbon, gaz…', btn: 'bg-amber-300 text-slate-950', chips: ['Boissons', 'Poisson', 'Attiéké', 'Ingrédients', 'Glace', 'Charbon', 'Gaz', 'Transport', 'Autre'] },
   charge: { icon: '🔥', label: 'Charge', hint: 'Glace, charbon, gaz, transport…', btn: 'bg-orange-700 text-white', chips: ['Glace', 'Charbon', 'Gaz', 'Transport', 'Électricité', 'Loyer', 'Salaire', 'Autre'] },
   maison: { icon: '🏠', label: 'Maison', hint: 'Argent pris pour la famille', btn: 'bg-sky-800 text-white', chips: [] },
 };
+
+/**
+ * Boutons proposés pour noter : Vente et Achat seulement (choix de la famille).
+ * « charge » et « maison » restent lisibles dans les calculs, pour d'anciennes lignes ou sauvegardes.
+ */
+export const ENTRY_TYPES: CashType[] = ['vente', 'achat'];
 
 /** Icône et mot pour n'importe quel mouvement (caisse ou stock). */
 export const TYPE_LABELS: Record<MovementType, { icon: string; label: string }> = {

@@ -26,9 +26,9 @@ export function monthCsv(movements: Movement[], ledger: Ledger, month: MonthKey,
   rows.push(['Caisse de départ', '', '', '', '', s.cashStart]);
   rows.push(['Total ventes', '', '', '', '', s.ventes]);
   rows.push(['Total achats', '', '', '', '', s.achats]);
-  rows.push(['Total charges', '', '', '', '', s.charges]);
-  rows.push(['Résultat (ventes - achats - charges)', '', '', '', '', s.resultat]);
-  rows.push(['Argent pris pour la maison', '', '', '', '', s.maison]);
+  if (s.charges) rows.push(['Total charges', '', '', '', '', s.charges]);
+  rows.push([s.charges ? 'Bénéfice (ventes - achats - charges)' : 'Bénéfice (ventes - achats)', '', '', '', '', s.resultat]);
+  if (s.maison) rows.push(['Argent pris pour la maison', '', '', '', '', s.maison]);
   rows.push(['Caisse finale', '', '', '', '', s.cashEnd]);
   if (stock) {
     rows.push(['Produits suivis : ventes', '', '', '', '', stock.tracked.ventes]);
@@ -36,7 +36,7 @@ export function monthCsv(movements: Movement[], ledger: Ledger, month: MonthKey,
     rows.push(['Produits suivis : stock de départ', '', '', '', '', stock.tracked.debut]);
     rows.push(['Produits suivis : stock de fin', '', '', '', '', stock.tracked.fin]);
     rows.push(['Bénéfice avec stock (produits suivis)', '', '', '', '', stock.tracked.benefice]);
-    rows.push(['Ce qui reste (autres ventes - autres achats - charges)', '', '', '', '', stock.rest.resultat]);
+    rows.push([(stock.rest.charges ? 'Ce qui reste (autres ventes - autres achats - charges)' : 'Ce qui reste (autres ventes - autres achats)'), '', '', '', '', stock.rest.resultat]);
     rows.push(['Les deux ensemble', '', '', '', '', stock.total]);
   }
   const text = '\uFEFF' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
@@ -58,9 +58,9 @@ export async function monthPdf(movements: Movement[], ledger: Ledger, month: Mon
   const sentences = [
     `Caisse au début du mois : ${F(s.cashStart)}`,
     `Ventes : ${F(s.ventes)}`,
-    `Dépenses du commerce : ${F(s.depenses)} (achats ${F(s.achats)} + charges ${F(s.charges)})`,
-    `Résultat : ${s.resultat >= 0 ? '+' : ''}${F(s.resultat)} ${s.resultat >= 0 ? '(positif)' : '(négatif)'}`,
-    `Argent pris pour la maison : ${F(s.maison)}`,
+    s.charges ? `Achats : ${F(s.depenses)} (achats ${F(s.achats)} + charges ${F(s.charges)})` : `Achats : ${F(s.achats)}`,
+    `Bénéfice (ventes - achats) : ${s.resultat >= 0 ? '+' : ''}${F(s.resultat)}`,
+    ...(s.maison ? [`Argent pris pour la maison : ${F(s.maison)}`] : []),
     `Il reste dans la caisse : ${F(s.cashEnd)}`,
   ];
   if (stock) {
