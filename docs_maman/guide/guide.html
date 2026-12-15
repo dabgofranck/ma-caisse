@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ma Caisse – le guide</title>
+<style>
+@page { size: A4; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #111; }
+h1 { margin: 0 0 1mm; font-size: 22pt; color: #14532d; }
+.sub { margin: 0 0 2mm; font-size: 11pt; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.card { border: 0.6mm solid #14532d; border-radius: 3mm; padding: 2mm; }
+.card h2 { margin: 0 0 1mm; font-size: 14pt; background: #14532d; color: #fff; border-radius: 2mm; padding: 1mm 2mm; }
+.card img { display: block; height: 72mm; margin: 0 auto 1.5mm; border: 0.3mm solid #999; border-radius: 2mm; }
+.go { font-size: 11pt; font-weight: 700; margin: 0 0 1mm; }
+ol { margin: 0; padding: 0; list-style: none; font-size: 11pt; line-height: 1.2; }
+li { margin: 0 0 0.8mm; display: flex; gap: 1.5mm; }
+.n { flex: none; width: 5.5mm; height: 5.5mm; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 700; font-size: 10pt; display: flex; align-items: center; justify-content: center; }
+.tips { border: 0.8mm solid #b45309; background: #fef3c7; border-radius: 3mm; padding: 3mm; font-size: 12pt; line-height: 1.35; }
+.tips h2 { margin: 0 0 2mm; font-size: 14pt; }
+.tips p { margin: 0 0 2mm; }
+</style></head><body>
+<h1>💰 Ma Caisse : comment faire</h1>
+<p class="sub">Les chiffres rouges sur les images montrent où toucher, dans l'ordre. Les produits des images sont des exemples.</p>
+<div class="grid">
+  <div class="card"><h2>💰 Noter une vente</h2>
+    <img src="1-vente.png" alt="">
+    <ol><li><span class="n">1</span>En bas, page 📝 Jour. Touche 💰 Vente.</li>
+      <li><span class="n">2</span>Tape l'argent reçu.</li>
+      <li><span class="n">3</span>Touche ✔ ENREGISTRER.</li></ol></div>
+  <div class="card"><h2>📦 Noter un achat</h2>
+    <img src="2-achat.png" alt="">
+    <p class="go">🍹 Produits → touche le produit → 📦 J'ai acheté</p>
+    <ol><li><span class="n">1</span>Combien tu as acheté.</li>
+      <li><span class="n">2</span>Combien tu as payé en tout.</li>
+      <li><span class="n">3</span>Descends. Touche ✔ ENREGISTRER.</li></ol></div>
+  <div class="card"><h2>💔 Noter une casse</h2>
+    <img src="3-casse.png" alt="">
+    <p class="go">🍹 Produits → touche le produit → 💔 Perte ou casse</p>
+    <ol><li><span class="n">1</span>Touche Cassé.</li>
+      <li><span class="n">2</span>Combien de cassés.</li>
+      <li><span class="n">3</span>Touche ✔ ENREGISTRER.</li></ol></div>
+  <div class="card"><h2>🍹 Voir ce qui reste</h2>
+    <img src="4-reste.png" alt="">
+    <ol><li><span class="n">1</span>Touche 🍹 Produits.</li>
+      <li><span class="n">2</span>Chaque produit dit combien il reste.</li></ol>
+    <p class="go">✔ OK : ça va. ⚠ Bientôt fini : il faut racheter. ✖ Rupture : il n'y a plus rien.</p></div>
+  <div class="card"><h2>💾 Faire une sauvegarde</h2>
+    <img src="5-sauvegarde.png" alt="">
+    <ol><li><span class="n">1</span>Touche ⚙️ Réglages.</li>
+      <li><span class="n">2</span>Touche 💾 Sauvegarder.</li>
+      <li><span class="n">3</span>Choisis WhatsApp. Envoie à ton fils.</li></ol>
+    <p class="go">Une fois par semaine.</p></div>
+  <div class="tips"><h2>⚠ À savoir</h2>
+    <p><b>Erreur ?</b> Touche tout de suite <b>↩ ANNULER</b> en bas.</p>
+    <p><b>Achat sans produit</b> (glace, charbon…) : page 📝 Jour, touche 📦 Achat ou 🔥 Charge.</p>
+    <p><b>Argent pris pour la famille :</b> page 📝 Jour, touche 🏠 Maison.</p>
+    <p><b>Pas de réseau ?</b> Ça marche quand même.</p>
+    <p><b>Nouvelle version ?</b> Touche « Mettre à jour ». Tes chiffres restent.</p>
+  </div>
+</div>
+</body></html>

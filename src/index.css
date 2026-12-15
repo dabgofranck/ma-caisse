@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: system-ui, Roboto, "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.tabular { font-variant-numeric: tabular-nums; }

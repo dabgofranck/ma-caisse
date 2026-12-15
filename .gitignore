@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.e2e-builds/
+test-results/
+playwright-report/
+*.tsbuildinfo
+# Fichiers privés de la famille : jamais en ligne
+docs_maman/WhatsApp*
+docs_maman/*.jpeg
+docs_maman/*.jpg
+docs_maman/*.ogg
